@@ -1,0 +1,134 @@
+html
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>我的闯关游戏</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b0e14;
+            color: #eee;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        #game-box {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #1e2630;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0,200,255,0.2);
+        }
+        #story {
+            font-size: 22px;
+            line-height: 1.6;
+            min-height: 120px;
+            margin-bottom: 30px;
+        }
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            font-size: 18px;
+            background: #2d3a47;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .option-btn:hover {
+            background: #3e9bc8;
+            transform: scale(1.02);
+        }
+        #restart-btn {
+            margin-top: 20px;
+            padding: 10px 30px;
+            background: #c83e3e;
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-box">
+    <h1>抉择</h1>
+    <div id="story">加载中...</div>
+    <div id="options-area"></div>
+    <button id="restart-btn">🔄 重新开始</button>
+</div>
+
+<script>
+    // ---------- 关卡数据 ----------
+let score = 0;
+const scenes = {
+    start: {
+        text: "15：00，你睡醒了。<br>距离你上一次吃饭已经过去了48小时，你感到有些头晕。<br>去冰箱整点吃的 | 无视风险开始打游戏！",
+        options: [
+            { text: "去冰箱整点吃的", next: "scene1" },
+            { text: "无视风险开始打游戏！", next: "lose1" }
+        ]
+    },
+    lose1: {
+        text: "所谓英雄，就是明知不可为，但仍然有为之的勇气和决心！<br>很可惜这里不是有血条的rpg游戏，你小保底又歪了，在头晕胃痛力竭等debuff加持下，你成功急火攻心把自己气死了。<br><br>🏆 成就：【头铁玩家】",
+        options: []
+    },
+    scene1: {
+        text: "你打开了冰箱，寻寻觅觅，找到了些能吃的东西，选哪个呢？<br>香浓卤肉饭 | 清火丝瓜蛋汤",
+        options: [
+            { text: "香浓卤肉饭", next: "scene1a" },
+            { text: "清火丝瓜蛋汤", next: "win" }
+        ]
+    },
+    scene1a: {
+        text: "不兑...口区...这个卤肉饭怎么...越吃越想吐？<br>呕别吃了 | 无视风险继续吃！",
+        options: [
+            { text: "呕别吃了", next: "lose2" },
+            { text: "无视风险继续吃！", next: "lose3" }
+        ]
+    },
+    lose2: {
+        text: "来不及了，你被自己的呕吐物噎鼠了。<br>tip：长时间空腹后不推荐食用肉汤，汤水会稀释胃酸导致消化变慢，食物成团沉积；而肉汤的嘌呤和脂肪刺激胃窦，引发反射性贲门松弛（胃酸倒流烧心）<br><br>🏆 成就：【谨慎但倒霉】",
+        options: []
+    },
+    lose3: {
+        text: "小馋猫都想吐了还吃，奖励你被自己的呕吐物噎鼠。<br>tip：长时间空腹后不推荐食用肉汤，汤水会稀释胃酸导致消化变慢，食物成团沉积；而肉汤的嘌呤和脂肪刺激胃窦，引发反射性贲门松弛（胃酸倒流烧心）<br><br>🏆 成就：【固执的干饭人】",
+        options: []
+    },
+    win: {
+        text: "前天晚上这个丝瓜汤做的不错味道很鲜对啦丝瓜要好吃的秘诀呢就是多加味精因为只有...<br>跑题了，总之热乎乎的丝瓜汤下肚，现在你的胃痛和头晕得到了缓解！哦咩蝶多！<br><br>🏆 成就：【养生大师】",
+        options: []
+    }
+};
+
+    // ---------- 游戏逻辑（不用动） ----------
+    function render(sceneId) {
+        const scene = scenes[sceneId];
+        if (!scene) {
+            document.getElementById("story").innerHTML = "❌ 场景找不到了: " + sceneId;
+            return;
+        }
+        document.getElementById("story").innerHTML = scene.text;
+        const area = document.getElementById("options-area");
+        area.innerHTML = "";
+        scene.options.forEach(opt => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.textContent = opt.text;
+            btn.onclick = () => render(opt.next);
+            area.appendChild(btn);
+        });
+    }
+
+    document.getElementById("restart-btn").onclick = () => render("start");
+    render("start");
+</script>
+
+</body>
+</html>
